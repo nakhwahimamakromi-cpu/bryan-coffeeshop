@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cek Pesanan - Bryan Coffeeshop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="pesanan.css">
+</head>
+<body>
+
+    <div class="topbar">
+        <a href="index.html" class="back">← Kembali</a>
+        <h1>📋 Cek Pesanan</h1>
+    </div>
+
+    <div class="container">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Cari nama / no meja..." oninput="filterOrders()">
+        </div>
+        <div id="orderList"><div class="empty"><span>⏳</span>Memuat pesanan...</div></div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script>
+    function rp(n) { return "Rp " + n.toLocaleString("id-ID"); }
+
+    let semuaPesanan = [];
+
+    db.ref("pesanan").orderByChild("timestamp").on("value", snapshot => {
+        semuaPesanan = [];
+        snapshot.forEach(child => {
+            const p = child.val();
+            p._key = child.key;
+            semuaPesanan.unshift(p);
+        });
+        filterOrders();
+    });
+
+    function filterOrders() {
+        const keyword = document.getElementById("searchInput").value.toLowerCase();
+        const filtered = semuaPesanan.filter(p =>
+            p.nama.toLowerCase().includes(keyword) ||
+            (p.meja && p.meja.toLowerCase().includes(keyword))
+        );
+        const el = document.getElementById("orderList");
+
+        if (filtered.length === 0) {
+            el.innerHTML = '<div class="empty"><span>📋</span>Belum ada pesanan</div>';
+            return;
+        }
+
+        el.innerHTML = filtered.map(p => {
+            const badgeClass = p.status === "baru" ? "bg-baru" : p.status === "diproses" ? "bg-proses" : p.status === "selesai" ? "bg-selesai" : "bg-batal";
+            const statusLabel = p.status === "baru" ? "🆕 Baru" : p.status === "diproses" ? "🔄 Diproses" : p.status === "selesai" ? "✅ Selesai" : "❌ Batal";
+            return `
+            <div class="order-card">
+                <div class="oc-top">
+                    <span class="oc-id">${p.id}</span>
+                    <span class="oc-badges">
+                        <span class="badge ${badgeClass}">${statusLabel}</span>
+                        <span class="badge ${p.pembayaran === 'lunas' ? 'bg-pay-lunas' : 'bg-pay-belum'}">${p.pembayaran === 'lunas' ? '💳 Lunas' : '⏳ Belum Bayar'}</span>
+                    </span>
+                </div>
+                <div class="oc-info">
+                    <div><strong>${p.nama}</strong> · Meja ${p.meja || '-'}</div>
+                    <div class="oc-time">${p.waktu}</div>
+                </div>
+                <div class="oc-items">
+                    ${(p.items||[]).map(i => `<div class="oc-item"><span>${i.nama} ×${i.qty}</span><span>${rp(i.harga * i.qty)}</span></div>`).join("")}
+                </div>
+                ${p.catatan ? `<div class="oc-note">📝 ${p.catatan}</div>` : ""}
+                <div class="oc-total"><span>Total</span><strong>${rp(p.total)}</strong></div>
+            </div>`;
+        }).join("");
+    }
+    </script>
+</body>
+</html>

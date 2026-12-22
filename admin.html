@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Bryan Coffeeshop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+    <!-- LOGIN SCREEN -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <h1>☕ BRYAN</h1>
+            <p>Admin Panel</p>
+            <form onsubmit="login(event)">
+                <input type="password" id="passInput" placeholder="Masukkan password" autocomplete="off">
+                <button type="submit">Masuk →</button>
+            </form>
+            <div class="login-error" id="loginError">❌ Password salah!</div>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL (hidden until login) -->
+    <div class="admin-wrap" id="adminWrap" style="display:none">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sb-logo">
+                <h2>☕ BRYAN</h2>
+                <small>Admin Panel</small>
+            </div>
+            <nav class="sb-nav">
+                <a href="#" class="sb-link active" data-page="dashboard" onclick="showPage('dashboard')">📊 Dashboard</a>
+                <a href="#" class="sb-link" data-page="pesanan" onclick="showPage('pesanan')">📋 Pesanan</a>
+                <a href="#" class="sb-link" data-page="menu" onclick="showPage('menu')">🍽️ Menu</a>
+            </nav>
+            <div class="sb-bottom">
+                <a href="index.html" class="sb-link">🌐 Website</a>
+                <a href="#" class="sb-link" onclick="logout()">🚪 Logout</a>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <div class="main-wrap">
+            <header class="topbar">
+                <button class="btn-menu" onclick="toggleSB()">☰</button>
+                <h1 id="pageTitle">Dashboard</h1>
+                <span class="admin-badge">👤 Admin</span>
+            </header>
+
+            <!-- DASHBOARD -->
+            <div class="page active" id="pg-dashboard">
+                <div class="stat-row">
+                    <div class="stat"><span class="stat-ico">📦</span><div><small>Total Pesanan</small><h3 id="sTotal">0</h3></div></div>
+                    <div class="stat"><span class="stat-ico">🆕</span><div><small>Baru</small><h3 id="sBaru">0</h3></div></div>
+                    <div class="stat"><span class="stat-ico">🔄</span><div><small>Diproses</small><h3 id="sProses">0</h3></div></div>
+                    <div class="stat"><span class="stat-ico">💰</span><div><small>Pendapatan</small><h3 id="sUang">Rp0</h3></div></div>
+                </div>
+                <div class="card">
+                    <div class="card-top"><h3>Pesanan Terbaru</h3><button class="btn-sm" onclick="showPage('pesanan')">Lihat Semua →</button></div>
+                    <div id="recentOrders"></div>
+                </div>
+            </div>
+
+            <!-- PESANAN -->
+            <div class="page" id="pg-pesanan">
+                <div class="card">
+                    <div class="card-top">
+                        <h3>Semua Pesanan</h3>
+                        <div class="card-actions">
+                            <select id="filterStatus" onchange="renderOrders()">
+                                <option value="semua">Semua</option>
+                                <option value="baru">🆕 Baru</option>
+                                <option value="diproses">🔄 Diproses</option>
+                                <option value="selesai">✅ Selesai</option>
+                                <option value="batal">❌ Batal</option>
+                            </select>
+                            <button class="btn-del" onclick="hapusSemua()">🗑️ Hapus Semua</button>
+                        </div>
+                    </div>
+                    <div id="allOrders"></div>
+                </div>
+            </div>
+
+            <!-- MENU -->
+            <div class="page" id="pg-menu">
+                <div class="card">
+                    <div class="card-top"><h3>Daftar Menu (20 item)</h3></div>
+                    <p class="note">Edit menu di file <code>script.js</code> dan <code>admin.js</code></p>
+                    <div id="menuList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DETAIL -->
+    <div class="modal-bg" id="modalBg" onclick="closeModal()"></div>
+    <div class="modal" id="modal">
+        <div class="modal-top"><h3>Detail Pesanan</h3><button class="btn-x" onclick="closeModal()">✕</button></div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
